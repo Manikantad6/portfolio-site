@@ -37,14 +37,11 @@ contactForm.addEventListener('submit', (e) => {
   const subject = document.getElementById('subject').value;
   const message = document.getElementById('message').value;
   
-  // Create mailto link
-  const mailtoLink = `mailto:m.devanaboyina@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`)}`;
-  
-  // Open email client
-  window.location.href = mailtoLink;
+  // Redirect to LinkedIn for contact
+  window.open('https://www.linkedin.com/in/manikantadevanaboyina/', '_blank');
   
   // Show success message
-  formNote.textContent = 'Opening your email client...';
+  formNote.textContent = 'Redirecting to LinkedIn...';
   formNote.className = 'form-note success';
   
   // Reset form
