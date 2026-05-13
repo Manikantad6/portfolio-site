@@ -46,27 +46,34 @@ navLinks.querySelectorAll('a').forEach(link => {
 const contactForm = document.getElementById('contactForm');
 const formNote = document.getElementById('formNote');
 
-contactForm.addEventListener('submit', (e) => {
+contactForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  
-  const name = document.getElementById('name').value;
-  const email = document.getElementById('email').value;
-  const subject = document.getElementById('subject').value;
-  const message = document.getElementById('message').value;
-  
-  // Redirect to LinkedIn for contact
-  window.open('https://www.linkedin.com/in/manikantadevanaboyina/', '_blank');
-  
-  // Show success message
-  formNote.textContent = 'Redirecting to LinkedIn...';
-  formNote.className = 'form-note success';
-  
-  // Reset form
-  setTimeout(() => {
-    contactForm.reset();
-    formNote.textContent = '';
-    formNote.className = 'form-note';
-  }, 3000);
+
+  const btn = contactForm.querySelector('button[type="submit"]');
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+
+  try {
+    const response = await fetch(contactForm.action, {
+      method: 'POST',
+      body: new FormData(contactForm),
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (response.ok) {
+      formNote.textContent = '✓ Message sent! I\'ll get back to you soon.';
+      formNote.className = 'form-note success';
+      contactForm.reset();
+    } else {
+      throw new Error('Server error');
+    }
+  } catch {
+    formNote.textContent = 'Something went wrong. Please try LinkedIn instead.';
+    formNote.className = 'form-note error';
+  }
+
+  btn.textContent = 'Send Message';
+  btn.disabled = false;
 });
 
 // ===== FOOTER YEAR =====
@@ -109,4 +116,32 @@ document.querySelectorAll('.section').forEach(section => {
   section.style.transform = 'translateY(20px)';
   section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
   observer.observe(section);
+});
+
+// ===== LIGHTBOX =====
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxClose = document.getElementById('lightboxClose');
+
+document.querySelectorAll('.project-img').forEach(img => {
+  img.addEventListener('click', (e) => {
+    e.stopPropagation();
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
 });
